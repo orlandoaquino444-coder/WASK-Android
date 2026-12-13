@@ -1,0 +1,18 @@
+{
+  "name": "wask-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación Android de WASK basada en su web alojada en Render",
+  "scripts": {
+    "build": "node -e \"console.log('WASK Android wrapper ready')\"",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.4.3"
+  }
+}

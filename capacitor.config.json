@@ -1,0 +1,13 @@
+{
+  "appId": "com.wask.app",
+  "appName": "WASK",
+  "webDir": "www",
+  "server": {
+    "url": "https://wask.onrender.com",
+    "cleartext": false,
+    "allowNavigation": ["wask.onrender.com"]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wask | Reseñas de Fútbol</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #dbe3ee;
+      --blue-dark: #0f294a;
+      --blue-mid: #1d4ed8;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --yellow: #facc15;
+      --yellow-dark: #ca8a04;
+      --yellow-soft: #fefce8;
+      --text: #0f294a;
+      --muted: #52637a;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+      border-bottom: 4px solid var(--yellow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 20px;
+      box-shadow: 0 6px 20px rgba(15, 41, 74, 0.16);
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: var(--blue-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand h1 {
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      color: #ffffff;
+    }
+
+    .badge-anon {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="date"] {
+      background: #ffffff;
+      border: 2px solid transparent;
+      color: var(--blue-dark);
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      outline: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding-right: 32px;
+    }
+
+    input[type="text"]:focus, input[type="date"]:focus {
+      border-color: var(--yellow);
+    }
+
+    .btn-clear {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      line-height: 1;
+      padding: 2px 4px;
+    }
+
+    .btn-clear.visible {
+      display: block;
+    }
+
+    .btn-clear:hover {
+      color: var(--red);
+    }
+
+    .btn-api-search {
+      background: var(--yellow);
+      border: none;
+      color: var(--blue-dark);
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s, background 0.15s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .btn-api-search:hover {
+      background: #fde047;
+      transform: translateY(-1px);
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    #apiNotice {
+      font-weight: 700;
+      color: var(--blue-mid);
+    }
+
+    .matches-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--blue-mid);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 41, 74, 0.06);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .match-card:hover {
+      box-shadow: 0 8px 22px rgba(15, 41, 74, 0.1);
+    }
+
+    .match-header {
+      background: var(--surface-soft);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .league-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    .league-info img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+    }
+
+    .match-status {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.72rem;
+      background: #e0e7ff;
+      color: var(--blue-dark);
+    }
+
+    .match-status.live {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .match-body {
+      padding: 18px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+    }
+
+    .team {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--blue-dark);
+    }
+
+    .team.home {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .team.away {
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    .team img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .score-box {
+      background: var(--blue-dark);
+      border: 2px solid var(--yellow);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .match-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-soft);
+    }
+
+    .btn-reviews {
+      background: #ffffff;
+      border: 1.5px solid var(--blue-mid);
+      color: var(--blue-mid);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .btn-reviews:hover {
+      background: var(--blue-mid);
+      color: #ffffff;
+    }
+
+    .btn-reviews.active {
+      background: var(--blue-dark);
+      border-color: var(--blue-dark);
+      color: var(--yellow);
+    }
+
+    /* Sección desplegable de reseñas */
+    .reviews-drawer {
+      display: none;
+      border-top: 2px solid var(--yellow);
+      background: #f8fafc;
+      padding: 16px;
+    }
+
+    .reviews-drawer.open {
+      display: block;
+    }
+
+    .review-form {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 41, 74, 0.04);
+    }
+
+    .form-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .form-top label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    .star-rating {
+      display: flex;
+      gap: 4px;
+      background: var(--yellow-soft);
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid #fde047;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: #cbd5e1;
+      transition: transform 0.1s, color 0.1s;
+    }
+
+    .star-btn.active {
+      color: var(--yellow-dark);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    textarea {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      color: var(--blue-dark);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      resize: vertical;
+      min-height: 82px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--blue-mid);
+    }
+
+    .form-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 10px;
+    }
+
+    .char-counter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .char-counter.invalid {
+      color: var(--red);
+    }
+
+    .char-counter.valid {
+      color: var(--blue-mid);
+    }
+
+    .btn-submit {
+      background: var(--blue-mid);
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--blue-dark);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.03);
+    }
+
+    .review-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .anon-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    .stars-display {
+      color: var(--yellow-dark);
+      letter-spacing: 1px;
+    }
+
+    .review-text {
+      font-size: 0.92rem;
+      color: var(--blue-dark);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+
+    .review-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .reaction-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-react {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--blue-dark);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .btn-react:hover {
+      border-color: var(--blue-mid);
+    }
+
+    .btn-react.active-like {
+      background: #dbeafe;
+      border-color: var(--blue-mid);
+      color: var(--blue-dark);
+      font-weight: 800;
+    }
+
+    .btn-react.active-dislike {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .btn-delete {
+      background: var(--red-soft);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: var(--red);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-delete:hover {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .empty-msg, .loader {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: #ffffff;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--blue-dark);
+      color: #ffffff;
+      border: 2px solid var(--yellow);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 41, 74, 0.25);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 540px) {
+      .team {
+        font-size: 0.86rem;
+        gap: 6px;
+      }
+      .team img {
+        width: 24px;
+        height: 24px;
+      }
+      .score-box {
+        font-size: 1rem;
+        padding: 4px 10px;
+        min-width: 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-mark">⚽</span>
+          <h1>Wask</h1>
+          <span class="badge-anon" id="authBadge">Conectando...</span>
+        </div>
+        <input type="date" id="datePicker" title="Filtrar partidos por fecha" />
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <input
+            type="text"
+            id="teamSearchInput"
+            placeholder="Buscar equipo o selección (ej. Barcelona, Argentina, Olimpia)..."
+            autocomplete="off"
+          />
+          <button type="button" class="btn-clear" id="clearSearchBtn" title="Limpiar búsqueda">✕</button>
+        </div>
+        <button type="button" class="btn-api-search" id="apiTeamSearchBtn" title="Buscar partidos de ese equipo/selección en toda la API">
+          🔎 Buscar selección/equipo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <span id="statusText">Cargando partidos...</span>
+      <span id="apiNotice"></span>
+    </div>
+
+    <div id="matchesList" class="matches-list">
+      <div class="loader">Cargando cartelera de fútbol...</div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase SDKs v10 (Modular) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      doc,
+      setDoc,
+      deleteDoc,
+      serverTimestamp,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Configuración de Firebase proporcionada
+    const firebaseConfig = {
+      apiKey: "AIzaSyBlfv0pZJ4G68rDMaSNG_S2EGOptBVae_E",
+      authDomain: "mi-red-a687d.firebaseapp.com",
+      projectId: "mi-red-a687d",
+      storageBucket: "mi-red-a687d.firebasestorage.app",
+      messagingSenderId: "9017246628",
+      appId: "1:9017246628:web:175a4126dfa4d3e5627731",
+      measurementId: "G-1KK0C750BQ"
+    };
+
+    // Clave de API-Sports proporcionada
+    const API_SPORTS_KEY = "7e34df5b7cba16aac8a2db66b728f6d1";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let currentFixtures = [];
+    const activeListeners = {}; // Listeners de reseñas por fixtureId
+    const userReactionsCache = {}; // { reviewId: 'like' | 'fire' | null }
+
+    const matchesListEl = document.getElementById("matchesList");
+    const statusTextEl = document.getElementById("statusText");
+    const apiNoticeEl = document.getElementById("apiNotice");
+    const authBadgeEl = document.getElementById("authBadge");
+    const datePickerEl = document.getElementById("datePicker");
+    const teamSearchInputEl = document.getElementById("teamSearchInput");
+    const clearSearchBtnEl = document.getElementById("clearSearchBtn");
+    const apiTeamSearchBtnEl = document.getElementById("apiTeamSearchBtn");
+
+    // Inicializar fecha de hoy en formato YYYY-MM-DD local
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+    datePickerEl.value = todayStr;
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    // 1. Iniciar sesión anónima automáticamente
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        authBadgeEl.textContent = `Modo Anónimo • #${user.uid.slice(0, 5)}`;
+        loadMatches(datePickerEl.value);
+      } else {
+        signInAnonymously(auth).catch((err) => {
+          console.error("Error Auth:", err);
+          authBadgeEl.textContent = "Error de sesión";
+          showToast("No se pudo iniciar sesión anónima en Firebase.");
+        });
+      }
+    });
+
+    datePickerEl.addEventListener("change", (e) => {
+      if (e.target.value) {
+        loadMatches(e.target.value);
+      }
+    });
+
+    // Filtrado en tiempo real por equipo o selección
+    teamSearchInputEl.addEventListener("input", () => {
+      const val = teamSearchInputEl.value;
+      clearSearchBtnEl.classList.toggle("visible", val.length > 0);
+      applyFilterAndRender();
+    });
+
+    clearSearchBtnEl.addEventListener("click", () => {
+      teamSearchInputEl.value = "";
+      clearSearchBtnEl.classList.remove("visible");
+      applyFilterAndRender();
+      teamSearchInputEl.focus();
+    });
+
+    // Búsqueda directa en API-Sports por nombre de equipo o selección
+    apiTeamSearchBtnEl.addEventListener("click", async () => {
+      const queryTerm = teamSearchInputEl.value.trim();
+      if (queryTerm.length < 3) {
+        showToast("Escribe al menos 3 letras del equipo o selección.");
+        return;
+      }
+
+      clearActiveListeners();
+      matchesListEl.innerHTML = `<div class="loader">Buscando partidos de "${escapeHTML(queryTerm)}" en API-Sports...</div>`;
+      statusTextEl.textContent = `Buscando "${queryTerm}"...`;
+      apiNoticeEl.textContent = "API-Sports";
+
+      try {
+        const teamRes = await fetch(
+          `https://v3.football.api-sports.io/teams?search=${encodeURIComponent(queryTerm)}`,
+          {
+            method: "GET",
+            headers: { "x-apisports-key": API_SPORTS_KEY }
+          }
+        );
+        const teamData = await teamRes.json();
+
+        if (teamData.errors && Object.keys(teamData.errors).length > 0) {
+          throw new Error("Error o límite en API-Sports");
+        }
+
+        const teamsFound = teamData.response || [];
+        if (teamsFound.length === 0) {
+          currentFixtures = [];
+          statusTextEl.textContent = `Sin resultados para "${queryTerm}"`;
+          matchesListEl.innerHTML = `<div class="empty-msg">No se encontró ningún club o selección con "${escapeHTML(queryTerm)}".</div>`;
+          return;
+        }
+
+        const seasonYear = new Date().getFullYear();
+        const combinedFixtures = [];
+        const seenIds = new Set();
+
+        for (const entry of teamsFound.slice(0, 2)) {
+          const teamId = entry.team.id;
+          const fixRes = await fetch(
+            `https://v3.football.api-sports.io/fixtures?team=${teamId}&season=${seasonYear}&last=5`,
+            {
+              method: "GET",
+              headers: { "x-apisports-key": API_SPORTS_KEY }
+            }
+          );
+          const fixData = await fixRes.json();
+          for (const fx of (fixData.response || [])) {
+            if (!seenIds.has(fx.fixture.id)) {
+              seenIds.add(fx.fixture.id);
+              combinedFixtures.push(fx);
+            }
+          }
+
+          const nextRes = await fetch(
+            `https://v3.football.api-sports.io/fixtures?team=${teamId}&season=${seasonYear}&next=5`,
+            {
+              method: "GET",
+              headers: { "x-apisports-key": API_SPORTS_KEY }
+            }
+          );
+          const nextData = await nextRes.json();
+          for (const fx of (nextData.response || [])) {
+            if (!seenIds.has(fx.fixture.id)) {
+              seenIds.add(fx.fixture.id);
+              combinedFixtures.push(fx);
+            }
+          }
+        }
+
+        combinedFixtures.sort((a, b) => b.fixture.timestamp - a.fixture.timestamp);
+        currentFixtures = combinedFixtures.slice(0, 25);
+
+        if (currentFixtures.length === 0) {
+          statusTextEl.textContent = `Sin partidos recientes para "${queryTerm}"`;
+          matchesListEl.innerHTML = `<div class="empty-msg">Se encontró "${escapeHTML(teamsFound[0].team.name)}", pero no tiene partidos listados en esta temporada.</div>`;
+          return;
+        }
+
+        statusTextEl.textContent = `${currentFixtures.length} partidos encontrados para "${queryTerm}"`;
+        renderMatches(currentFixtures);
+      } catch (err) {
+        console.error("Error en búsqueda de equipo/selección:", err);
+        showToast("No se pudo completar la búsqueda externa; filtrando en cartelera local.");
+        applyFilterAndRender();
+      }
+    });
+
+    function clearActiveListeners() {
+      Object.values(activeListeners).forEach((unsub) => unsub());
+      for (const k in activeListeners) delete activeListeners[k];
+    }
+
+    // 2. Obtener partidos desde API-Football (v3.football.api-sports.io) por fecha
+    async function loadMatches(dateStr) {
+      clearActiveListeners();
+
+      matchesListEl.innerHTML = `<div class="loader">Buscando partidos del ${dateStr}...</div>`;
+      apiNoticeEl.textContent = "";
+
+      const cacheKey = `fixtures_cache_${dateStr}`;
+      const cached = localStorage.getItem(cacheKey);
+
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Date.now() - parsed.timestamp < 15 * 60 * 1000 && parsed.data.length > 0) {
+            currentFixtures = parsed.data;
+            apiNoticeEl.textContent = "Caché local";
+            applyFilterAndRender(dateStr);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      try {
+        const res = await fetch(`https://v3.football.api-sports.io/fixtures?date=${dateStr}`, {
+          method: "GET",
+          headers: {
+            "x-apisports-key": API_SPORTS_KEY
+          }
+        });
+
+        const data = await res.json();
+
+        if (data.errors && Object.keys(data.errors).length > 0) {
+          console.warn("API-Sports aviso:", data.errors);
+          throw new Error("Límite o error en API-Sports");
+        }
+
+        let fixtures = data.response || [];
+
+        const priorityLeagues = [2, 3, 39, 140, 135, 78, 61, 13, 11, 250, 128, 71, 262];
+        fixtures.sort((a, b) => {
+          const aPrio = priorityLeagues.includes(a.league.id) ? 0 : 1;
+          const bPrio = priorityLeagues.includes(b.league.id) ? 0 : 1;
+          if (aPrio !== bPrio) return aPrio - bPrio;
+          return a.fixture.timestamp - b.fixture.timestamp;
+        });
+
+        fixtures = fixtures.slice(0, 60);
+
+        if (fixtures.length === 0) {
+          currentFixtures = [];
+          statusTextEl.textContent = `No hay partidos programados para ${dateStr}`;
+          matchesListEl.innerHTML = `<div class="empty-msg">No se encontraron partidos para esta fecha. Prueba seleccionando otro día o busca un equipo/selección arriba.</div>`;
+          return;
+        }
+
+        localStorage.setItem(cacheKey, JSON.stringify({
+          timestamp: Date.now(),
+          data: fixtures
+        }));
+
+        currentFixtures = fixtures;
+        applyFilterAndRender(dateStr);
+
+      } catch (error) {
+        console.error("Fallo al consultar API-Sports:", error);
+        apiNoticeEl.textContent = "Partidos de demostración";
+        currentFixtures = getFallbackFixtures(dateStr);
+        applyFilterAndRender(dateStr);
+      }
+    }
+
+    function applyFilterAndRender(dateStr = datePickerEl.value) {
+      const searchNorm = normalizeText(teamSearchInputEl.value);
+
+      if (!searchNorm) {
+        statusTextEl.textContent = `Mostrando ${currentFixtures.length} partidos (${dateStr})`;
+        renderMatches(currentFixtures);
+        return;
+      }
+
+      const filtered = currentFixtures.filter((item) => {
+        const home = normalizeText(item.teams?.home?.name);
+        const away = normalizeText(item.teams?.away?.name);
+        const country = normalizeText(item.league?.country);
+        const league = normalizeText(item.league?.name);
+        return (
+          home.includes(searchNorm) ||
+          away.includes(searchNorm) ||
+          country.includes(searchNorm) ||
+          league.includes(searchNorm)
+        );
+      });
+
+      statusTextEl.textContent = `Mostrando ${filtered.length} de ${currentFixtures.length} partidos para "${teamSearchInputEl.value.trim()}"`;
+
+      if (filtered.length === 0) {
+        matchesListEl.innerHTML = `
+          <div class="empty-msg">
+            No hay partidos con "<strong>${escapeHTML(teamSearchInputEl.value.trim())}</strong>" en la fecha ${escapeHTML(dateStr)}.<br/>
+            Puedes cambiar la fecha o pulsar <strong>"Buscar selección/equipo"</strong> para consultar en la API.
+          </div>
+        `;
+        return;
+      }
+
+      renderMatches(filtered);
+    }
+
+    // Partidos de respaldo por si la API alcanza su cuota diaria gratuita
+    function getFallbackFixtures(dateStr) {
+      return [
+        {
+          fixture: { id: 990001, status: { short: "FT", elapsed: 90 }, date: `${dateStr}T20:00:00Z` },
+          league: { id: 140, name: "LaLiga", country: "España", logo: "https://media.api-sports.io/football/leagues/140.png" },
+          teams: {
+            home: { name: "FC Barcelona", logo: "https://media.api-sports.io/football/teams/529.png" },
+            away: { name: "Real Madrid", logo: "https://media.api-sports.io/football/teams/541.png" }
+          },
+          goals: { home: 2, away: 2 }
+        },
+        {
+          fixture: { id: 990002, status: { short: "FT", elapsed: 90 }, date: `${dateStr}T18:30:00Z` },
+          league: { id: 39, name: "Premier League", country: "Inglaterra", logo: "https://media.api-sports.io/football/leagues/39.png" },
+          teams: {
+            home: { name: "Manchester City", logo: "https://media.api-sports.io/football/teams/50.png" },
+            away: { name: "Liverpool", logo: "https://media.api-sports.io/football/teams/40.png" }
+          },
+          goals: { home: 1, away: 1 }
+        },
+        {
+          fixture: { id: 990003, status: { short: "FT", elapsed: 90 }, date: `${dateStr}T21:30:00Z` },
+          league: { id: 13, name: "CONMEBOL Libertadores", country: "Sudamérica", logo: "https://media.api-sports.io/football/leagues/13.png" },
+          teams: {
+            home: { name: "Olimpia", logo: "https://media.api-sports.io/football/teams/1181.png" },
+            away: { name: "Cerro Porteño", logo: "https://media.api-sports.io/football/teams/1180.png" }
+          },
+          goals: { home: 3, away: 1 }
+        },
+        {
+          fixture: { id: 990004, status: { short: "FT", elapsed: 90 }, date: `${dateStr}T17:00:00Z` },
+          league: { id: 29, name: "Copa Mundial / Selecciones", country: "Internacional", logo: "https://media.api-sports.io/football/leagues/1.png" },
+          teams: {
+            home: { name: "Paraguay", logo: "https://media.api-sports.io/football/teams/2380.png" },
+            away: { name: "Argentina", logo: "https://media.api-sports.io/football/teams/26.png" }
+          },
+          goals: { home: 2, away: 1 }
+        }
+      ];
+    }
+
+    // 3. Renderizar tarjetas de partidos en fila vertical
+    function renderMatches(fixtures) {
+      matchesListEl.innerHTML = "";
+
+      fixtures.forEach((item) => {
+        const fixtureId = String(item.fixture.id);
+        const homeName = item.teams.home.name;
+        const awayName = item.teams.away.name;
+        const matchName = `${homeName} vs ${awayName}`;
+        const leagueName = `${item.league.name} (${item.league.country})`;
+
+        const shortStatus = item.fixture.status.short;
+        const isLive = ["1H", "HT", "2H", "ET", "P", "LIVE"].includes(shortStatus);
+        const homeGoals = item.goals.home !== null ? item.goals.home : "-";
+        const awayGoals = item.goals.away !== null ? item.goals.away : "-";
+
+        let statusLabel = shortStatus;
+        if (shortStatus === "NS") {
+          const time = new Date(item.fixture.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          statusLabel = time;
+        } else if (isLive) {
+          statusLabel = `EN VIVO ${item.fixture.status.elapsed || ""}'`;
+        } else if (shortStatus === "FT") {
+          statusLabel = "FINALIZADO";
+        }
+
+        const card = document.createElement("article");
+        card.className = "match-card";
+        card.innerHTML = `
+          <div class="match-header">
+            <div class="league-info">
+              <img src="${item.league.logo}" alt="" onerror="this.style.display='none'">
+              <span>${escapeHTML(leagueName)}</span>
+            </div>
+            <span class="match-status ${isLive ? "live" : ""}">${escapeHTML(statusLabel)}</span>
+          </div>
+
+          <div class="match-body">
+            <div class="team home">
+              <span>${escapeHTML(homeName)}</span>
+              <img src="${item.teams.home.logo}" alt="" onerror="this.style.display='none'">
+            </div>
+            <div class="score-box">${homeGoals} - ${awayGoals}</div>
+            <div class="team away">
+              <img src="${item.teams.away.logo}" alt="" onerror="this.style.display='none'">
+              <span>${escapeHTML(awayName)}</span>
+            </div>
+          </div>
+
+          <div class="match-footer">
+            <button class="btn-reviews" data-fixture="${fixtureId}">
+              💬 Reseñas
+            </button>
+          </div>
+
+          <div class="reviews-drawer" id="drawer-${fixtureId}">
+            <form class="review-form" data-fixture="${fixtureId}" data-match="${escapeHTML(matchName)}" data-league="${escapeHTML(leagueName)}">
+              <div class="form-top">
+                <label>Tu puntuación del partido:</label>
+                <div class="star-rating" data-rating="5">
+                  <button type="button" class="star-btn active" data-val="1">★</button>
+                  <button type="button" class="star-btn active" data-val="2">★</button>
+                  <button type="button" class="star-btn active" data-val="3">★</button>
+                  <button type="button" class="star-btn active" data-val="4">★</button>
+                  <button type="button" class="star-btn active" data-val="5">★</button>
+                </div>
+              </div>
+              <textarea
+                placeholder="Escribe tu reseña anónima sobre el partido (mínimo 20 caracteres, máximo 1500)..."
+                minlength="20"
+                maxlength="1500"
+                required
+              ></textarea>
+              <div class="form-bottom">
+                <span class="char-counter invalid">0 / 1500 (mín. 20)</span>
+                <button type="submit" class="btn-submit" disabled>Publicar reseña</button>
+              </div>
+            </form>
+
+            <div class="reviews-list" id="reviews-list-${fixtureId}">
+              <div class="loader">Cargando reseñas...</div>
+            </div>
+          </div>
+        `;
+
+        const toggleBtn = card.querySelector(".btn-reviews");
+        const drawer = card.querySelector(".reviews-drawer");
+
+        toggleBtn.addEventListener("click", () => {
+          const isOpen = drawer.classList.toggle("open");
+          toggleBtn.classList.toggle("active", isOpen);
+
+          if (isOpen && !activeListeners[fixtureId]) {
+            subscribeToReviews(fixtureId);
+          }
+        });
+
+        const starContainer = card.querySelector(".star-rating");
+        const starBtns = card.querySelectorAll(".star-btn");
+        starBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = Number(btn.dataset.val);
+            starContainer.dataset.rating = String(val);
+            starBtns.forEach((b) => {
+              b.classList.toggle("active", Number(b.dataset.val) <= val);
+            });
+          });
+        });
+
+        const textarea = card.querySelector("textarea");
+        const counter = card.querySelector(".char-counter");
+        const submitBtn = card.querySelector(".btn-submit");
+
+        textarea.addEventListener("input", () => {
+          const len = textarea.value.trim().length;
+          if (len < 20) {
+            counter.textContent = `${len} / 1500 (faltan ${20 - len} caracteres)`;
+            counter.className = "char-counter invalid";
+            submitBtn.disabled = true;
+          } else if (len > 1500) {
+            counter.textContent = `${len} / 1500 (excede el límite)`;
+            counter.className = "char-counter invalid";
+            submitBtn.disabled = true;
+          } else {
+            counter.textContent = `${len} / 1500`;
+            counter.className = "char-counter valid";
+            submitBtn.disabled = false;
+          }
+        });
+
+        const form = card.querySelector(".review-form");
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!currentUser) return;
+
+          const bodyText = textarea.value.trim();
+          const rating = Number(starContainer.dataset.rating) || 5;
+
+          if (bodyText.length < 20 || bodyText.length > 1500) {
+            showToast("La reseña debe tener entre 20 y 1500 caracteres.");
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Publicando...";
+
+          try {
+            const newReviewRef = doc(collection(db, "reviews"));
+            await setDoc(newReviewRef, {
+              uid: currentUser.uid,
+              fixtureId: fixtureId,
+              matchName: matchName.slice(0, 180),
+              leagueName: leagueName.slice(0, 120),
+              rating: rating,
+              body: bodyText,
+              likes: 0,
+              fires: 0,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+
+            textarea.value = "";
+            counter.textContent = "0 / 1500 (mín. 20)";
+            counter.className = "char-counter invalid";
+            showToast("¡Reseña anónima publicada!");
+          } catch (err) {
+            console.error("Error al crear reseña:", err);
+            showToast("Error al guardar la reseña. Revisa las reglas.");
+            submitBtn.disabled = false;
+          } finally {
+            submitBtn.textContent = "Publicar reseña";
+          }
+        });
+
+        matchesListEl.appendChild(card);
+      });
+    }
+
+    // 4. Escuchar reseñas en tiempo real por partido
+    function subscribeToReviews(fixtureId) {
+      const listEl = document.getElementById(`reviews-list-${fixtureId}`);
+      const q = query(
+        collection(db, "reviews"),
+        where("fixtureId", "==", fixtureId)
+      );
+
+      activeListeners[fixtureId] = onSnapshot(q, (snapshot) => {
+        if (snapshot.empty) {
+          listEl.innerHTML = `<div class="empty-msg">Nadie ha reseñado este partido todavía. ¡Sé el primero!</div>`;
+          return;
+        }
+
+        const reviews = [];
+        snapshot.forEach((docSnap) => {
+          reviews.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        reviews.sort((a, b) => {
+          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.now();
+          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.now();
+          return tB - tA;
+        });
+
+        listEl.innerHTML = "";
+        reviews.forEach((rev) => {
+          const isOwner = currentUser && rev.uid === currentUser.uid;
+          const stars = "★".repeat(rev.rating) + "☆".repeat(5 - rev.rating);
+          const dateLabel = rev.createdAt?.toDate
+            ? rev.createdAt.toDate().toLocaleString([], { dateStyle: "short", timeStyle: "short" })
+            : "Ahora";
+
+          const itemEl = document.createElement("div");
+          itemEl.className = "review-item";
+          itemEl.innerHTML = `
+            <div class="review-meta">
+              <div class="anon-author">
+                <span>👤 Aficionado #${escapeHTML(rev.uid.slice(0, 5))}${isOwner ? " (Tú)" : ""}</span>
+                <span class="stars-display">${stars}</span>
+              </div>
+              <span>${dateLabel}</span>
+            </div>
+
+            <div class="review-text">${escapeHTML(rev.body)}</div>
+
+            <div class="review-actions">
+              <div class="reaction-group">
+                <button type="button" class="btn-react btn-up" data-id="${rev.id}">
+                  👍 <span>${rev.likes || 0}</span>
+                </button>
+                <button type="button" class="btn-react btn-down" data-id="${rev.id}">
+                  👎 <span>${rev.fires || 0}</span>
+                </button>
+              </div>
+              ${isOwner ? `<button type="button" class="btn-delete" data-id="${rev.id}">Eliminar</button>` : ""}
+            </div>
+          `;
+
+          const btnUp = itemEl.querySelector(".btn-up");
+          const btnDown = itemEl.querySelector(".btn-down");
+
+          if (currentUser) {
+            const reactionRef = doc(db, "reviews", rev.id, "reactions", currentUser.uid);
+            onSnapshot(reactionRef, (reactSnap) => {
+              const kind = reactSnap.exists() ? reactSnap.data().kind : null;
+              userReactionsCache[rev.id] = kind;
+              btnUp.classList.toggle("active-like", kind === "like");
+              btnDown.classList.toggle("active-dislike", kind === "fire");
+            });
+          }
+
+          btnUp.addEventListener("click", () => handleReaction(rev, "like"));
+          btnDown.addEventListener("click", () => handleReaction(rev, "fire"));
+
+          if (isOwner) {
+            const delBtn = itemEl.querySelector(".btn-delete");
+            delBtn.addEventListener("click", async () => {
+              if (!confirm("¿Seguro que quieres eliminar tu reseña?")) return;
+              try {
+                await deleteDoc(doc(db, "reviews", rev.id));
+                showToast("Reseña eliminada.");
+              } catch (err) {
+                console.error("Error al eliminar:", err);
+                showToast("No se pudo eliminar la reseña.");
+              }
+            });
+          }
+
+          listEl.appendChild(itemEl);
+        });
+      }, (err) => {
+        console.error("Error leyendo reseñas:", err);
+        listEl.innerHTML = `<div class="empty-msg">Error al cargar reseñas.</div>`;
+      });
+    }
+
+    // 5. Lógica atómica (WriteBatch) para cumplir validReactionCounterChange() en Firestore
+    async function handleReaction(review, targetKind) {
+      if (!currentUser) return;
+
+      const currentKind = userReactionsCache[review.id] || null;
+      const reviewRef = doc(db, "reviews", review.id);
+      const reactionRef = doc(db, "reviews", review.id, "reactions", currentUser.uid);
+
+      const batch = writeBatch(db);
+
+      let newLikes = review.likes || 0;
+      let newFires = review.fires || 0;
+
+      if (currentKind === targetKind) {
+        if (targetKind === "like") newLikes = Math.max(0, newLikes - 1);
+        if (targetKind === "fire") newFires = Math.max(0, newFires - 1);
+        batch.delete(reactionRef);
+      } else {
+        if (currentKind === "like") newLikes = Math.max(0, newLikes - 1);
+        if (currentKind === "fire") newFires = Math.max(0, newFires - 1);
+
+        if (targetKind === "like") newLikes += 1;
+        if (targetKind === "fire") newFires += 1;
+
+        batch.set(reactionRef, {
+          uid: currentUser.uid,
+          kind: targetKind,
+          createdAt: serverTimestamp()
+        });
+      }
+
+      batch.update(reviewRef, {
+        likes: newLikes,
+        fires: newFires,
+        updatedAt: serverTimestamp()
+      });
+
+      try {
+        await batch.commit();
+      } catch (err) {
+        console.error("Error en reacción:", err);
+        showToast("No se pudo registrar tu voto.");
+      }
+    }
+  </script>
+</body>
+</html>
